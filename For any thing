@@ -1,9 +1,11 @@
 local Players = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
 
--- الواجهة الكلاسيكية 🌀
+-- واجهة "سفيان عمكك"
 local gui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
 gui.Name = "SofyanClassicGUI"
 
@@ -19,106 +21,117 @@ icon.Active = true
 icon.Draggable = true
 
 local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0, 260, 0, 200)
+frame.Size = UDim2.new(0, 260, 0, 250)
 frame.Position = UDim2.new(0, 70, 0, 70)
 frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+frame.Visible = false
 frame.Active = true
 frame.Draggable = true
-frame.Visible = false
 
 local title = Instance.new("TextLabel", frame)
 title.Size = UDim2.new(1, 0, 0, 40)
-title.Position = UDim2.new(0, 0, 0, 0)
 title.Text = "سفيان عمكك"
 title.Font = Enum.Font.SourceSansBold
 title.TextSize = 22
 title.TextColor3 = Color3.new(1, 1, 1)
 title.BackgroundColor3 = Color3.fromRGB(50, 0, 50)
 
+-- قفز لا نهائي
+local infJump = false
+local infJumpBtn = Instance.new("TextButton", frame)
+infJumpBtn.Position = UDim2.new(0, 10, 0, 50)
+infJumpBtn.Size = UDim2.new(1, -20, 0, 30)
+infJumpBtn.Text = "قفز لا نهائي [OFF]"
+infJumpBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+infJumpBtn.TextColor3 = Color3.new(1, 1, 1)
+infJumpBtn.Font = Enum.Font.SourceSansBold
+infJumpBtn.TextSize = 18
+
+infJumpBtn.MouseButton1Click:Connect(function()
+    infJump = not infJump
+    infJumpBtn.Text = "قفز لا نهائي [" .. (infJump and "ON" or "OFF") .. "]"
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if infJump then
+        Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- سرعة
+local speedBox = Instance.new("TextBox", frame)
+speedBox.Position = UDim2.new(0, 10, 0, 90)
+speedBox.Size = UDim2.new(1, -20, 0, 30)
+speedBox.Text = "100"
+speedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+speedBox.TextColor3 = Color3.new(1, 1, 1)
+speedBox.Font = Enum.Font.SourceSansBold
+speedBox.TextSize = 18
+speedBox.ClearTextOnFocus = false
+
+speedBox.FocusLost:Connect(function()
+    Humanoid.WalkSpeed = tonumber(speedBox.Text) or 16
+end)
+
+-- نو كليب
+local noclip = false
+local noclipBtn = Instance.new("TextButton", frame)
+noclipBtn.Position = UDim2.new(0, 10, 0, 130)
+noclipBtn.Size = UDim2.new(1, -20, 0, 30)
+noclipBtn.Text = "نو كليب [OFF]"
+noclipBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 150)
+noclipBtn.TextColor3 = Color3.new(1, 1, 1)
+noclipBtn.Font = Enum.Font.SourceSansBold
+noclipBtn.TextSize = 18
+
+noclipBtn.MouseButton1Click:Connect(function()
+    noclip = not noclip
+    noclipBtn.Text = "نو كليب [" .. (noclip and "ON" or "OFF") .. "]"
+end)
+
+RunService.Stepped:Connect(function()
+    if noclip and Character and Character:FindFirstChild("HumanoidRootPart") then
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- زر قتل الكل
+local killBtn = Instance.new("TextButton", frame)
+killBtn.Position = UDim2.new(0, 10, 0, 170)
+killBtn.Size = UDim2.new(1, -20, 0, 30)
+killBtn.Text = "💀 قتل الكل"
+killBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+killBtn.TextColor3 = Color3.new(1, 1, 1)
+killBtn.Font = Enum.Font.SourceSansBold
+killBtn.TextSize = 18
+
+killBtn.MouseButton1Click:Connect(function()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.Health = 0
+        end
+    end
+end)
+
+-- زر الإغلاق
 local closeBtn = Instance.new("TextButton", frame)
-closeBtn.Size = UDim2.new(0, 240, 0, 35)
-closeBtn.Position = UDim2.new(0, 10, 0, 150)
+closeBtn.Position = UDim2.new(0, 10, 0, 210)
+closeBtn.Size = UDim2.new(1, -20, 0, 30)
+closeBtn.Text = "❌ إغلاق"
 closeBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+closeBtn.TextColor3 = Color3.new(1, 1, 1)
 closeBtn.Font = Enum.Font.SourceSansBold
 closeBtn.TextSize = 18
-closeBtn.TextColor3 = Color3.new(1, 1, 1)
-closeBtn.Text = "❌ إغلاق"
-closeBtn.Active = true
 
 closeBtn.MouseButton1Click:Connect(function()
     frame.Visible = false
 end)
 
+-- تفعيل وإلغاء إظهار النافذة عند الضغط على الأيقونة
 icon.MouseButton1Click:Connect(function()
     frame.Visible = not frame.Visible
-end)
-
--- خصائص السكربتات:
--- Infinity Jump
-local infJump = false
-local infJumpBtn = Instance.new("TextButton", frame)
-infJumpBtn.Size = UDim2.new(0, 240, 0, 35)
-infJumpBtn.Position = UDim2.new(0, 10, 0, 50)
-infJumpBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 0)
-infJumpBtn.Font = Enum.Font.SourceSansBold
-infJumpBtn.TextSize = 18
-infJumpBtn.TextColor3 = Color3.new(1, 1, 1)
-infJumpBtn.Text = "Infinity Jump [OFF]"
-
-infJumpBtn.MouseButton1Click:Connect(function()
-    infJump = not infJump
-    infJumpBtn.Text = "Infinity Jump [" .. (infJump and "ON" or "OFF") .. "]"
-end)
-
-UserInputService.JumpRequest:Connect(function()
-    if infJump then
-        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
-    end
-end)
-
--- Speed
-local speedOn = false
-local walkspeed = 100
-local speedBtn = Instance.new("TextButton", frame)
-speedBtn.Size = UDim2.new(0, 240, 0, 35)
-speedBtn.Position = UDim2.new(0, 10, 0, 90)
-speedBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 150)
-speedBtn.Font = Enum.Font.SourceSansBold
-speedBtn.TextSize = 18
-speedBtn.TextColor3 = Color3.new(1, 1, 1)
-speedBtn.Text = "Speed [OFF]"
-
-speedBtn.MouseButton1Click:Connect(function()
-    speedOn = not speedOn
-    speedBtn.Text = "Speed [" .. (speedOn and "ON" or "OFF") .. "]"
-end)
-
-RunService.RenderStepped:Connect(function()
-    if speedOn and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
-        LocalPlayer.Character.Humanoid.WalkSpeed = walkspeed
-    elseif LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
-        LocalPlayer.Character.Humanoid.WalkSpeed = 16
-    end
-end)
-
--- No Clip
-local noclip = false
-local noclipBtn = Instance.new("TextButton", frame)
-noclipBtn.Size = UDim2.new(0, 240, 0, 35)
-noclipBtn.Position = UDim2.new(0, 10, 0, 130)
-noclipBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 0)
-noclipBtn.Font = Enum.Font.SourceSansBold
-noclipBtn.TextSize = 18
-noclipBtn.TextColor3 = Color3.new(1, 1, 1)
-noclipBtn.Text = "NoClip [OFF]"
-
-noclipBtn.MouseButton1Click:Connect(function()
-    noclip = not noclip
-    noclipBtn.Text = "NoClip [" .. (noclip and "ON" or "OFF") .. "]"
-end)
-
-RunService.Stepped:Connect(function()
-    if noclip and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-        LocalPlayer.Character.Humanoid:ChangeState(11)
-    end
 end)
